@@ -10,6 +10,9 @@ import net.minecraft.world.World;
 import noppes.npcs.controllers.data.TintData;
 import noppes.npcs.client.gui.player.DialogCamera;
 import software.bernie.geckolib3.core.AnimationState;
+import com.goodbird.npcgecko.data.AnimationTrack;
+import noppes.npcs.entity.EntityNPCInterface;
+import net.minecraft.client.Minecraft;
 import software.bernie.geckolib3.core.IAnimatable;
 import software.bernie.geckolib3.core.IAnimationTickable;
 import software.bernie.geckolib3.core.PlayState;
@@ -52,7 +55,48 @@ public class EntityCustomModel extends EntityCreature implements IAnimatable, IA
     public DialogCamera.HeadLook dialogueHeadLook;
     private final NpcHeadPose headPose = new NpcHeadPose();
 
+    public EntityNPCInterface sourceNpc;
+    public AnimationTrack track;
+    public double scrub = -1;
+    public double cursor;
+    private AnimationBuilder variation;
+    private long period = Long.MIN_VALUE;
+
+    private boolean configured() {
+        return track != null && animResLoc.toString().equals(track.file);
+    }
+
+    private boolean idleVariation() {
+        if (sourceNpc == null || track == null || track.chances.isEmpty() || !configured()) return false;
+        long interval = 20L * track.seconds;
+        // Spread checks across NPCs while sharing the same roll between clients.
+        long now = worldObj.getTotalWorldTime() + Math.floorMod(sourceNpc.getEntityId() * 7919L, interval);
+        long window = now / interval;
+        if (period != window) {
+            boolean due = period != Long.MIN_VALUE && now % interval < 4;
+            period = window;
+            if (due && variation == null) {
+                String name = track.roll(window, sourceNpc.getEntityId());
+                if (!name.isEmpty() && GeckoLibCache.getInstance().getAnimations().get(animResLoc).getAnimation(name) != null) {
+                    variation = new AnimationBuilder().playOnce(name);
+                    movement.markNeedsReload();
+                }
+            }
+        }
+        if (variation == null) return false;
+        if (movement.currentAnimationBuilder == variation && movement.getAnimationState() == AnimationState.Stopped) {
+            variation = null;
+            return false;
+        }
+        movement.setAnimation(variation);
+        return true;
+    }
+
     private <E extends IAnimatable> PlayState predicateMovement(AnimationEvent<E> event) {
+        if (manualAnim != null || dialogAnim != null || attackAnim != null || hurtAnim != null || event.isMoving()) {
+            variation = null;
+            period = Long.MIN_VALUE;
+        }
         if (ownedGesture != null && (dialogAnim != ownedGesture || manualAnim != null || attackAnim != null
             || hurtAnim != null || hurtTime > 0 || deathTime > 0 || !animResLoc.equals(gestureFile)
             || !gestureResourcesAvailable())) {
@@ -107,6 +151,7 @@ public class EntityCustomModel extends EntityCreature implements IAnimatable, IA
             }
         }
         if (!event.isMoving() || walkAnimName.isEmpty()) {
+            if (!event.isMoving() && idleVariation()) return PlayState.CONTINUE;
             if (!idleAnimName.isEmpty()) {
                 event.getController().setAnimation(new AnimationBuilder().loop(idleAnimName));
             } else {
@@ -224,7 +269,37 @@ public class EntityCustomModel extends EntityCreature implements IAnimatable, IA
 
     @Override
     public void registerControllers(AnimationData data) {
-        movement = new AnimationController<>(this, "movement", 10, this::predicateMovement);
+        movement = new AnimationController<EntityCustomModel>(this, "movement", 10, this::predicateMovement) {
+            private double previous = -1;
+            private Animation last;
+
+            @Override
+            protected double adjustTick(double time) {
+                double tick = super.adjustTick(time);
+                Animation clip = getCurrentAnimation();
+                if (getAnimationState() != AnimationState.Running || clip == null) {
+                    previous = -1;
+                    return tick;
+                }
+                if (scrub >= 0) return cursor = scrub;
+                cursor = tick;
+                if (last != clip || tick < previous) previous = -1;
+                last = clip;
+                if (track != null && !track.sounds.isEmpty() && configured() && track.sounds.containsKey(clip.animationName)) {
+                    java.util.TreeMap<Integer, String> cues = track.sounds.get(clip.animationName);
+                    int from = (int) previous;
+                    int to = (int) Math.min(tick, clip.animationLength);
+                    if (to > from && (sourceNpc == null || worldObj.getEntityByID(sourceNpc.getEntityId()) == sourceNpc)) {
+                        for (String sound : cues.subMap(from, false, to, true).values()) {
+                            net.minecraft.entity.Entity origin = sourceNpc == null ? Minecraft.getMinecraft().thePlayer : sourceNpc;
+                            if (origin != null) origin.worldObj.playSound(origin.posX, origin.posY, origin.posZ, sound, 1, 1, false);
+                        }
+                    }
+                }
+                previous = tick;
+                return tick;
+            }
+        };
         data.addAnimationController(movement);
     }
 

@@ -8,6 +8,7 @@ public class CustomModelData {
     public static final String DEFAULT_ANIMATION = "npcgecko:animations/geo_npc.animation.json";
     private String model = DEFAULT_MODEL;
     private String animFile = DEFAULT_ANIMATION;
+    public AnimationTrack track = new AnimationTrack();
     private String idleAnim = "";
     private String walkAnim = "";
     private String meleeAttackAnim = "";
@@ -18,6 +19,7 @@ public class CustomModelData {
     public NBTTagCompound writeToNBT(NBTTagCompound nbttagcompound) {
         nbttagcompound.setString("Model", model);
         nbttagcompound.setString("AnimFile", animFile);
+        nbttagcompound.setTag("AnimationTrack", track.save());
         nbttagcompound.setString("IdleAnim", idleAnim);
         nbttagcompound.setString("WalkAnim", walkAnim);
         nbttagcompound.setString("MeleeAttackAnim", meleeAttackAnim);
@@ -32,6 +34,7 @@ public class CustomModelData {
         if(nbttagcompound.hasKey("Model")) {
             model = nbttagcompound.getString("Model");
             animFile = nbttagcompound.getString("AnimFile");
+            track = AnimationTrack.read(nbttagcompound.getCompoundTag("AnimationTrack"));
             idleAnim = nbttagcompound.getString("IdleAnim");
             walkAnim = nbttagcompound.getString("WalkAnim");
             hurtAnim = nbttagcompound.getString("HurtAnim");

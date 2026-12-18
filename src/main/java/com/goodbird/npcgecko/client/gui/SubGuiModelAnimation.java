@@ -22,6 +22,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 public final class SubGuiModelAnimation extends SubGuiInterface {
+    private com.goodbird.npcgecko.data.AnimationTrack track;
     private int playingSlot = -1;
     private static final int FILE = 1, CANCEL = 2, DONE = 3, SLOT = 10, PLAY = 20;
 
@@ -58,6 +59,7 @@ public final class SubGuiModelAnimation extends SubGuiInterface {
         this.npc = npc;
         setMenuBackground();
         CustomModelData model = model();
+        track = com.goodbird.npcgecko.data.AnimationTrack.read(model.track.save());
         originalFile = model.getAnimFile();
         file = originalFile.isEmpty() ? "" : new ResourceLocation(originalFile).toString();
         for (Slot slot : Slot.values()) initial.put(slot, slot.read.apply(model));
@@ -115,7 +117,18 @@ public final class SubGuiModelAnimation extends SubGuiInterface {
             addButton(play);
             y += rowHeight;
         }
-        int footerWidth = Math.min(74, (xSize - 26) / 3);
+        int footerWidth = Math.min(65, (xSize - 26) / 5);
+        int timelineWidth = Math.max(footerWidth, fontRendererObj.getStringWidth(tr("track.title")) + 10);
+        int addWidth = right - left - 2 * footerWidth - timelineWidth - 12;
+        GuiNpcButton addIdle = new GuiNpcButton(5, left, footer, addWidth, 20, "track.add");
+        boolean full = file.equals(track.file) && track.total() >= 100;
+        addIdle.enabled = fileExists && !full;
+        addIdle.setHoverText(tr(full ? "track.full" : "track.addHint"));
+        addButton(addIdle);
+        GuiNpcButton timeline = new GuiNpcButton(4, left + addWidth + 4, footer, timelineWidth, 20, "track.title");
+        timeline.enabled = fileExists;
+        timeline.setHoverText(tr("track.title"));
+        addButton(timeline);
         addButton(new GuiNpcButton(CANCEL, right - footerWidth * 2 - 4, footer, footerWidth, 20, "gui.cancel"));
         addButton(new GuiNpcButton(DONE, right - footerWidth, footer, footerWidth, 20, "gui.done"));
         if (focus >= buttonList.size()) focus = -1;
@@ -154,11 +167,21 @@ public final class SubGuiModelAnimation extends SubGuiInterface {
             CustomModelData model = model();
             String normalized = originalFile.isEmpty() ? "" : new ResourceLocation(originalFile).toString();
             if (!file.equals(normalized)) model.setAnimFile(file);
+            model.track = track;
             for (Slot slot : Slot.values()) {
                 String value = selections.get(slot);
                 if (!value.equals(initial.get(slot))) slot.write.accept(model, value);
             }
             close();
+        } else if (button.id == 5) {
+            setSubGui(new GuiStringSelection(npc, "track.add", file, "", false, false, name -> {
+                if (name.isEmpty()) return;
+                TrackEditor editor = new TrackEditor(npc, file, name, track, value -> track = value);
+                editor.addIdle(name);
+                setSubGui(editor);
+            }));
+        } else if (button.id == 4) {
+            setSubGui(new TrackEditor(npc, file, selections.get(Slot.IDLE), track, value -> track = value));
         } else if (button.id == FILE) {
             setSubGui(new GuiStringSelection(npc, "gecko.animationFile", file, file, true, false, value -> { file = value; playingSlot = -1; previewNote = tr("editor.animationFileChanged"); }));
         } else if (button.id >= PLAY) {

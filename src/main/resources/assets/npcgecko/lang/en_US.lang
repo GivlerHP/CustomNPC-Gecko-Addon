@@ -18,3 +18,17 @@ gecko.previewOnce=Play once
 gecko.headBone=Head bone
 gecko.transition=Transition (ticks)
 npcgecko.mod.description=Integrates GeckoLib 3 with CustomNPC+.
+
+track.title=Sounds & Idle
+track.pause=Pause
+track.play=Restart
+track.next=Next idle
+track.sum=total
+track.interval=Interval
+track.sec=s
+track.step=Shift for steps of 10
+track.choose=Select a playable clip
+track.frame=Frame
+track.add=+ Random idle
+track.addHint=Choose random_action or another clip. Adjust the initial chance of up to 50% with + and -.
+track.full=Total already 100%

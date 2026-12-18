@@ -34,6 +34,8 @@ public class MixinGeckoAddon {
             modelEntity.textureResLoc = NpcTextureUtils.getNpcTexture((EntityNPCInterface) copied);
             modelEntity.modelResLoc = new ResourceLocation(display.getCustomModelData().getModel());
             modelEntity.animResLoc = new ResourceLocation(display.getCustomModelData().getAnimFile());
+            modelEntity.sourceNpc = npc;
+            modelEntity.track = display.getCustomModelData().track;
             modelEntity.idleAnimName = display.getCustomModelData().getIdleAnim();
             modelEntity.walkAnimName = display.getCustomModelData().getWalkAnim();
             modelEntity.meleeAttackAnimName = display.getCustomModelData().getMeleeAttackAnim();

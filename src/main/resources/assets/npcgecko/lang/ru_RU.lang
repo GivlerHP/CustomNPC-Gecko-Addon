@@ -18,3 +18,17 @@ gecko.previewOnce=Один раз
 gecko.headBone=Кость головы
 gecko.transition=Переход (тики)
 npcgecko.mod.description=Связывает GeckoLib 3 с CustomNPC+.
+
+track.title=Звуки и Idle
+track.pause=Пауза
+track.play=С начала
+track.next=Следующий Idle
+track.sum=всего
+track.interval=Интервал
+track.sec=с
+track.step=Shift для шага 10
+track.choose=Выберите доступную анимацию
+track.frame=Кадр
+track.add=+ Случайный Idle
+track.addHint=Выберите random_action или другой клип. Шанс до 50%, настройте кнопками + и -.
+track.full=Сумма уже 100%

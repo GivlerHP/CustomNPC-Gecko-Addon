@@ -329,6 +329,8 @@ final class GeckoDialogueAnimations implements GeckoAddonClient.ModelResources {
             if (useMatchingResources && !override.texture.isEmpty()) sample.textureResLoc = new ResourceLocation(override.texture);
             if (!override.headBone.isEmpty() && !geometry.getBone(sample.headBoneName).isPresent()) sample.headBoneName = override.headBone;
         }
+        sample.sourceNpc = null;
+        sample.track = null;
         sample.idleAnimName = sample.walkAnimName = "";
         sample.hurtTime = sample.deathTime = 0;
         sample.onGround = true;
