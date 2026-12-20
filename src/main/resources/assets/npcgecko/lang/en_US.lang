@@ -32,3 +32,6 @@ track.frame=Frame
 track.add=+ Random idle
 track.addHint=Choose random_action or another clip. Adjust the initial chance of up to 50% with + and -.
 track.full=Total already 100%
+
+track.idleOn=Dialog idle: on
+track.idleOff=Dialog idle: off

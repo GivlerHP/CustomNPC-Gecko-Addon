@@ -6,6 +6,7 @@ import net.minecraft.nbt.NBTTagList;
 
 public final class AnimationTrack {
     public String file = "";
+    public boolean pauseDuringDialog;
     public int seconds = 20;
     public final Map<String, Integer> chances = new LinkedHashMap<>();
     public final Map<String, TreeMap<Integer, String>> sounds = new LinkedHashMap<>();
@@ -28,6 +29,7 @@ public final class AnimationTrack {
     public NBTTagCompound save() {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setString("File", file);
+        tag.setBoolean("PauseDuringDialog", pauseDuringDialog);
         tag.setInteger("Seconds", seconds);
         NBTTagList list = new NBTTagList();
         chances.forEach((clip, chance) -> list.appendTag(entry(clip, chance, "")));
@@ -47,6 +49,7 @@ public final class AnimationTrack {
     public static AnimationTrack read(NBTTagCompound tag) {
         AnimationTrack track = new AnimationTrack();
         track.file = tag.getString("File");
+        track.pauseDuringDialog = tag.getBoolean("PauseDuringDialog");
         if (tag.hasKey("Seconds")) track.seconds = Math.max(1, Math.min(600, tag.getInteger("Seconds")));
         NBTTagList list = tag.getTagList("Entries", 10);
         for (int i = 0; i < list.tagCount(); i++) {

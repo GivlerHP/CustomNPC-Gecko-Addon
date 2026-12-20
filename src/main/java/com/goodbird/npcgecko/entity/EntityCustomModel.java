@@ -151,6 +151,14 @@ public class EntityCustomModel extends EntityCreature implements IAnimatable, IA
             }
         }
         if (!event.isMoving() || walkAnimName.isEmpty()) {
+            if (!event.isMoving() && sourceNpc != null && track != null && track.pauseDuringDialog
+                && Minecraft.getMinecraft().currentScreen instanceof noppes.npcs.client.gui.player.GuiDialogInteract
+                && ((noppes.npcs.client.gui.player.GuiDialogInteract) Minecraft.getMinecraft().currentScreen).npc == sourceNpc) {
+                variation = null;
+                period = Long.MIN_VALUE;
+                event.getController().markNeedsReload();
+                return PlayState.STOP;
+            }
             if (!event.isMoving() && idleVariation()) return PlayState.CONTINUE;
             if (!idleAnimName.isEmpty()) {
                 event.getController().setAnimation(new AnimationBuilder().loop(idleAnimName));

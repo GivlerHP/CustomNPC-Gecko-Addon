@@ -98,8 +98,9 @@ final class TrackEditor extends SubGuiInterface implements ISubGuiListener {
         }
         button(10, left, bar + 12, right - left - 26,  "gui.selectSound", valid);
         button(11, right - 23, bar + 12, 23, "X", valid);
-        button(12, left, bar + 36, 78, "gui.cancel", true);
-        button(13, right - 78, bar + 36, 78, "gui.done", true);
+        button(15, left + 66, bar + 36, right - left - 132, tr(track.pauseDuringDialog ? "track.idleOff" : "track.idleOn"), true);
+        button(12, left, bar + 36, 63, "gui.cancel", true);
+        button(13, right - 63, bar + 36, 63, "gui.done", true);
     }
 
     private static String tr(String key) {
@@ -124,6 +125,10 @@ final class TrackEditor extends SubGuiInterface implements ISubGuiListener {
     protected void actionPerformed(GuiButton button) {
         int delta = (isShiftKeyDown() ? 10 : 1) * (button.id % 2 == 0 ? -1 : 1);
         switch (button.id) {
+            case 15:
+                track.pauseDuringDialog = !track.pauseDuringDialog;
+                initGui();
+                return;
             case 14:
                 setSubGui(new GuiStringSelection(npc, "track.add", track.file, "", false, false, this::addIdle));
                 return;
